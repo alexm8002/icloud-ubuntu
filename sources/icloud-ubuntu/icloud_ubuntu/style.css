@@ -1,0 +1,40 @@
+window.cloud, .cloud headerbar { background-image:none; background-color:#f5f5f7; color:#202125; }
+.cloud headerbar { border:none; box-shadow:none; padding:0 10px; min-height:42px; }
+.cloud label {color:#202125; font-size: 14px;}
+.cloud .hero {font-size:32px; font-weight:800;letter-spacing:-1px;}
+.cloud .section {font-size:15px;font-weight:700;}
+.cloud .muted {font-size:13px;color:#646671;}
+.cloud .card {background:#fff; border:1px solid #e1e2e7; border-radius:16px; padding:4px 16px;}
+.cloud separator {background:#e7e7ed;min-height:1px;}
+.cloud button {background:#e9eaf0;box-shadow:none;border:0;border-radius:9px;padding:6px 13px;text-shadow:none;min-height:22px;}
+.cloud button:hover {background:#dcdee6;}
+.cloud button.plain {background:transparent;padding:5px 8px;}
+.cloud button.plain:hover {background:alpha(#7086aa,.12);}
+.cloud button.link label, .cloud .blue {color:#0069de;font-weight:500;}
+.cloud button.primary {background:#0679f5;padding:7px 18px;}
+.cloud button.primary:hover {background:#0066d9;}
+.cloud button.primary label {color:white;font-weight:600;}
+.cloud button:disabled {opacity:.55;}
+.cloud switch {background:#cacbd1;border:none;border-radius:18px;min-height:26px;min-width:46px;box-shadow:none;}
+.cloud switch:checked {background:#28be63;}
+.cloud switch slider {background:white;border:none;min-width:22px;min-height:22px;margin:2px;border-radius:20px;box-shadow:0 1px 3px alpha(black,.2);}
+.cloud .ok {color:#178047;}
+.cloud .busy {color:#0469ce;}
+.cloud .error {color:#bc3030;}
+.cloud .idle {color:#72747d;}
+.cloud .dot {font-size:12px;}
+.cloud entry, .cloud spinbutton {border-radius:9px;min-height:30px;}
+.cloud .drive {color:#1887ff;}
+.cloud .photos {color:#f99b30;}
+.cloud .remaining {color:#d7d9df;}
+.cloud.dark, .cloud.dark headerbar {background:#1e1e22;color:#eee;}
+.cloud.dark .card {background:#2d2d31;border-color:#424247;}
+.cloud.dark label {color:#f5f5f7;}
+.cloud.dark .muted, .cloud.dark .idle {color:#b9bac3;}
+.cloud.dark button:not(.plain):not(.primary) {background:#46464c;}
+.cloud.dark button.link label, .cloud.dark .blue, .cloud.dark .busy {color:#69b3ff;}
+.cloud.dark .ok {color:#53d98b;}
+.cloud.dark .error {color:#ff8383;}
+.cloud.dark separator {background:#45454c;}
+.cloud.dark .drive {color:#409aff;}
+.cloud.dark .photos {color:#ffac45;}

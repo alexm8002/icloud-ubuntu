@@ -1,0 +1,16 @@
+#!/bin/sh
+set -eu
+umask 077
+base="$HOME/.local/opt/icloud-ubuntu"
+dest="$base/0.5.0-beta10"
+if [ ! -x "$dest/icloud-ubuntu" ]; then
+ mkdir -p "$base"
+ temp=$(mktemp -d "$base/.install.XXXXXXXX")
+ trap 'rm -rf -- "$temp"' EXIT
+ cp -a "$(dirname "$(readlink -f "$0")")/bundle/." "$temp/"
+ mv -T "$temp" "$dest" || test -x "$dest/icloud-ubuntu"
+ rm -rf -- "$temp"
+ trap - EXIT
+fi
+unset APPIMAGE APPDIR ARGV0 OWD
+exec "$dest/icloud-ubuntu" "$@"

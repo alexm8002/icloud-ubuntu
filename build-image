@@ -1,0 +1,49 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")"
+s=sources/icloud-ubuntu
+a="$PWD/ai"
+d="$a/AppDir"
+b="$d/bundle"
+if [ -d "$d" ]; then chmod -R u+w "$d"; rm -rf "$d"; fi
+lib=/usr/lib/x86_64-linux-gnu
+extra="$a/extras$lib"
+export LD_LIBRARY_PATH="$extra"
+mkdir -p "$b"/{vendor,usr/bin,usr/lib/{girepository-1.0,python3/dist-packages},usr/share/glib-2.0/schemas,licenses}
+cp AppRun "$d/"
+cp launcher "$b/icloud-ubuntu"
+cp view/photos "$b/vendor/"
+cp view/deps/libgee-0.8.so.2 "$lib/libjson-glib-1.0.so.0" "$b/usr/lib/"
+cp view/LICENSE "$b/licenses/elementary-photos"
+cp view/gee-license "$b/licenses/libgee"
+cp -r "$s"/{icons,icloud_ubuntu,LICENSE,THIRD_PARTY.md} "$b/"
+cp "$s/icons/cloud.svg" "$d/icloud-ubuntu.svg"
+cp "$d/icloud-ubuntu.svg" "$d/.DirIcon"
+printf '[Desktop Entry]\nType=Application\nName=iCloud Ubuntu\nExec=AppRun\nIcon=icloud-ubuntu\nTerminal=false\nCategories=Network;Utility;\n' > "$d/icloud-ubuntu.desktop"
+sed 's|Exec=AppRun|Exec="@ROOT@/icloud-ubuntu"|;s|Icon=icloud-ubuntu|Icon=@ROOT@/icons/cloud.svg|' "$d/icloud-ubuntu.desktop" > "$b/app.desktop"
+cp -r "$s/COPYING.rclone" THIRD_PARTY rclone-photos "$a/rclone" "$b/vendor/"
+cp /usr/bin/python3.13 "$b/usr/bin/"
+cp -r /usr/lib/python3.13 "$b/usr/lib/"
+cp -r /usr/lib/python3/dist-packages/{gi,cairo} "$b/usr/lib/python3/dist-packages/"
+find "$b" -name __pycache__ -type d -prune -exec rm -r {} +
+cp "$lib"/girepository-1.0/{Atk-1.0,Gdk-3.0,GdkPixbuf-2.0,Gio-2.0,GLib-2.0,GModule-2.0,GObject-2.0,Gtk-3.0,Pango-1.0,PangoCairo-1.0,cairo-1.0,GIRepository-2.0,HarfBuzz-0.0,freetype2-2.0,xlib-2.0}*.typelib "$extra"/girepository-1.0/*.typelib "$b/usr/lib/girepository-1.0/"
+cp /usr/share/glib-2.0/schemas/gschemas.compiled "$b/usr/share/glib-2.0/schemas/"
+cp -r "$lib"/gdk-pixbuf-2.0/2.10.0/loaders "$b/"
+cp "$lib"/gdk-pixbuf-2.0/gdk-pixbuf-query-loaders "$b/usr/bin/query-loaders"
+mkdir -p "$b"/{heif,gst}
+cp view/deps/libpixbufloader-*.so "$b/loaders/"
+cp view/deps/*-license "$b/licenses/"
+cp "$lib"/libheif/plugins/libheif-{dav1d,libde265}.so "$b/heif/"
+cp view/deps/libgstgtk.so "$lib"/gstreamer-1.0/libgst{playback,autodetect,coreelements,typefindfunctions,isomp4,videoconvertscale,openh264,de265,videoparsersbad,audioparsers,faad,audioconvert,audioresample,pulseaudio,volume,deinterlace,videofilter}.so "$b/gst/"
+for f in /usr/share/doc/gstreamer*/copyright;do cp -L "$f" "$b/licenses/$(basename "$(dirname "$f")")";done
+roots=("$lib"/lib{gtk-3.so.0,gdk-3.so.0,girepository-1.0.so.1,rsvg-2.so.2,pangocairo-1.0.so.0,dbusmenu-gtk3.so.4} "$extra"/libayatana-appindicator3.so.1)
+{ printf '%s\n' "${roots[@]}"; ldd "$b"/gst/*.so "$b"/heif/*.so "$b/vendor/photos" "${roots[@]}" "$b"/usr/bin/* "$b"/loaders/*.so "$b"/usr/lib/python3.13/lib-dynload/*.so "$b"/usr/lib/python3/dist-packages/*/*.so | awk '/=> \// {print $3}'; } |sort -u | grep -Ev '/lib(c|m|dl|pthread|resolv|rt|util|nss_[a-z]+)\.so\.' > "$a/libs"
+while read -r f; do cp -L "$f" "$b/usr/lib/"; done < "$a/libs"
+for f in /usr/share/doc/{lib*,gir1.2-*,python3.13*,python3-gi,python3-cairo}/copyright;do
+ if test -f "$f";then cp -L "$f" "$b/licenses/$(basename "$(dirname "$f")")";fi
+done
+for f in "$a"/extras/usr/share/doc/*/copyright; do cp -L "$f" "$b/licenses/$(basename "$(dirname "$f")")";done
+"$a/deps/usr/bin/mksquashfs" "$d" "$a/payload" -noappend -comp zstd -Xcompression-level 7 -processors 4 -all-root -no-progress
+out=iCloud-Ubuntu-0.5.0-beta10-x86_64.AppImage
+cat "$a/runtime" "$a/payload" > "$out"
+chmod +x "$out"

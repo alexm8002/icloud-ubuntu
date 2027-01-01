@@ -1,0 +1,19 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$(readlink -f "$0")")"
+export PYTHONHOME="$PWD/usr" PYTHONPATH="$PWD:$PWD/usr/lib/python3/dist-packages" PYTHONNOUSERSITE=1
+export GI_TYPELIB_PATH="$PWD/usr/lib/girepository-1.0" GSETTINGS_SCHEMA_DIR="$PWD/usr/share/glib-2.0/schemas"
+ld=/lib64/ld-linux-x86-64.so.2
+export LIBHEIF_PLUGIN_PATH="$PWD/heif"
+if [ "${1-}" = library ]; then
+ export GST_PLUGIN_SYSTEM_PATH_1_0="$PWD/gst" GST_PLUGIN_PATH_1_0="" GST_REGISTRY_FORK=no GST_REGISTRY_1_0="$PWD/gst-cache.bin"
+fi
+export GDK_PIXBUF_MODULE_FILE="$PWD/loaders.cache"
+if [ ! -s "$GDK_PIXBUF_MODULE_FILE" ]; then
+ "$ld" --library-path "$PWD/usr/lib" "$PWD/usr/bin/query-loaders" "$PWD"/loaders/*.so > "$GDK_PIXBUF_MODULE_FILE.$$"
+ mv "$GDK_PIXBUF_MODULE_FILE.$$" "$GDK_PIXBUF_MODULE_FILE"
+fi
+exec "$ld" --library-path "$PWD/usr/lib" "$PWD/usr/bin/python3.13" -B -c 'import os,sys
+for k in ("PYTHONHOME","PYTHONPATH","PYTHONNOUSERSITE"): os.environ.pop(k,None)
+from icloud_ubuntu.__main__ import main
+sys.exit(main())' "$@"
